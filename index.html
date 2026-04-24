@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>grrls in the loop — Post Generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Grotesk:wght@400;500;700&family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+  :root {
+    --signal-yellow: #F5D800;
+    --mint: #4ECFB3;
+    --coral: #F55F5F;
+    --black: #000000;
+    --white: #FFFFFF;
+    --offwhite: #F3F3F1;
+    --grey: #999999;
+    --border: #E5E5E5;
+    --text: #111111;
+    --muted: #666666;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #FAFAF8;
+    color: var(--text);
+    font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app {
+    display: grid;
+    grid-template-columns: 420px 1fr;
+    min-height: 100vh;
+  }
+
+  /* Controls panel */
+  .controls {
+    background: #FFFFFF;
+    border-right: 1px solid var(--border);
+    padding: 32px 28px;
+    overflow-y: auto;
+    height: 100vh;
+  }
+
+  .brand-mark {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 20px;
+    letter-spacing: -0.01em;
+    margin: 0 0 4px 0;
+  }
+
+  .brand-sub {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    color: var(--muted);
+    margin: 0 0 28px 0;
+  }
+
+  .field {
+    margin-bottom: 18px;
+  }
+
+  .field label {
+    display: block;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 500;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .field input[type="text"],
+  .field input[type="number"],
+  .field select,
+  .field textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--text);
+    background: #FFFFFF;
+    transition: border-color 0.15s ease;
+  }
+
+  .field input:focus,
+  .field select:focus,
+  .field textarea:focus {
+    outline: none;
+    border-color: var(--black);
+  }
+
+  .field textarea {
+    resize: vertical;
+    min-height: 80px;
+    line-height: 1.5;
+  }
+
+  .row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .row-2-slim {
+    display: grid;
+    grid-template-columns: 80px 1fr;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .dot-item {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  .color-swatches {
+    display: flex;
+    gap: 6px;
+  }
+
+  .swatch {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: transform 0.1s ease;
+  }
+
+  .swatch:hover { transform: scale(1.08); }
+  .swatch.active { border-color: var(--black); }
+
+  .sw-yellow { background: var(--signal-yellow); }
+  .sw-mint   { background: var(--mint); }
+  .sw-coral  { background: var(--coral); }
+  .sw-grey   { background: var(--grey); }
+
+  .presets {
+    background: #FAFAF8;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 22px;
+  }
+
+  .presets-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0 0 10px 0;
+  }
+
+  .preset-post {
+    margin-bottom: 10px;
+  }
+
+  .preset-post:last-child { margin-bottom: 0; }
+
+  .preset-post-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+
+  .preset-post-label {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--text);
+  }
+
+  .preset-post-label .dot-pill {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 6px;
+    vertical-align: 1px;
+  }
+
+  .preset-dl-all {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 11px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: #fff;
+    cursor: pointer;
+    color: var(--muted);
+  }
+
+  .preset-dl-all:hover { background: #F3F3F1; color: var(--text); }
+
+  .preset-slides {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+
+  .preset-slide-btn {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 12px;
+    padding: 5px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: #fff;
+    cursor: pointer;
+    color: var(--text);
+  }
+
+  .preset-slide-btn:hover { background: #F3F3F1; }
+  .preset-slide-btn.active { background: var(--black); color: #fff; border-color: var(--black); }
+
+  .btn-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 24px;
+  }
+
+  button {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 500;
+    font-size: 14px;
+    padding: 12px 18px;
+    border-radius: 8px;
+    border: 1px solid var(--black);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    background: #FFFFFF;
+    color: var(--black);
+  }
+
+  button:hover { background: #F5F5F5; }
+
+  button.primary {
+    background: var(--black);
+    color: #FFFFFF;
+  }
+
+  button.primary:hover { background: #222; }
+
+  button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .hidden { display: none !important; }
+
+  /* Preview panel */
+  .preview-wrap {
+    padding: 32px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow-y: auto;
+    height: 100vh;
+  }
+
+  .preview-bar {
+    width: 100%;
+    max-width: 720px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+
+  .preview-bar .nav {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .preview-bar .nav button {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    font-size: 16px;
+    line-height: 1;
+  }
+
+  .slide-counter {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 13px;
+    color: var(--muted);
+    min-width: 48px;
+    text-align: center;
+  }
+
+  .slide-stage {
+    width: 720px;
+    height: 720px;
+    position: relative;
+    box-shadow: 0 8px 28px rgba(0,0,0,0.08);
+    border-radius: 6px;
+    overflow: hidden;
+    background: #fff;
+  }
+
+  /* THE actual slide — rendered at true 1080x1080, scaled via CSS */
+  .slide {
+    width: 1080px;
+    height: 1080px;
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform-origin: top left;
+    transform: scale(0.6667); /* 720/1080 */
+    overflow: hidden;
+    background: #FFFFFF;
+  }
+
+  /* Shared slide pieces */
+  .s-toprule {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: #000000;
+  }
+
+  .s-logo {
+    position: absolute;
+    top: 54px;
+    left: 54px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 500;
+    font-size: 18px;
+    letter-spacing: 0.01em;
+  }
+
+  .s-slidenum {
+    position: absolute;
+    top: 54px;
+    right: 54px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 400;
+    font-size: 16px;
+    color: #999999;
+    letter-spacing: 0.02em;
+  }
+
+  /* Cover slide */
+  .slide.cover {
+    padding: 54px;
+  }
+
+  .slide.cover .s-logo {
+    /* color set inline */
+  }
+
+  .cover-headline {
+    position: absolute;
+    left: 54px;
+    right: 54px;
+    bottom: 230px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 150px;
+    line-height: 0.93;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+    word-break: break-word;
+  }
+
+  .cover-subtitle {
+    position: absolute;
+    left: 54px;
+    right: 54px;
+    bottom: 150px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    font-size: 28px;
+    line-height: 1.4;
+  }
+
+  /* Body slide */
+  .body-container {
+    position: absolute;
+    left: 54px;
+    right: 54px;
+    top: 160px;
+    bottom: 120px;
+  }
+
+  .body-header {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 32px;
+    color: #000000;
+    margin: 0 0 28px 0;
+    line-height: 1.25;
+  }
+
+  .body-copy {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    font-size: 26px;
+    color: #222222;
+    line-height: 1.65;
+    white-space: pre-wrap;
+  }
+
+  /* Prompt box */
+  .prompt-label {
+    position: absolute;
+    left: 54px;
+    top: 160px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 26px;
+    color: #000000;
+  }
+
+  .prompt-box {
+    position: absolute;
+    left: 54px;
+    right: 54px;
+    top: 220px;
+    bottom: 120px;
+    background: #F3F3F1;
+    border-radius: 16px;
+    padding: 44px 40px;
+    font-family: 'DM Sans', sans-serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: 24px;
+    color: #444444;
+    line-height: 1.75;
+    white-space: pre-wrap;
+    overflow: hidden;
+  }
+
+  /* Pull quote */
+  .quote-wrap {
+    position: absolute;
+    left: 54px;
+    right: 54px;
+    top: 50%;
+    transform: translateY(-50%);
+    padding: 32px 0 32px 36px;
+    border-left: 4px solid #000000;
+  }
+
+  .quote-text {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 30px;
+    line-height: 1.35;
+    color: #000000;
+    margin: 0 0 20px 0;
+    white-space: pre-wrap;
+  }
+
+  .quote-context {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    font-size: 24px;
+    color: #444444;
+    line-height: 1.5;
+    white-space: pre-wrap;
+  }
+
+  /* CTA */
+  .cta-body {
+    position: absolute;
+    left: 54px;
+    right: 54px;
+    top: 50%;
+    transform: translateY(-55%);
+    text-align: center;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    font-size: 26px;
+    color: #222222;
+    line-height: 1.65;
+    white-space: pre-wrap;
+  }
+
+  .cta-handle {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 120px;
+    text-align: center;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 26px;
+    color: #000000;
+  }
+
+  /* Dot list */
+  .dot-header {
+    position: absolute;
+    left: 54px;
+    right: 54px;
+    top: 160px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 30px;
+    color: #000000;
+    line-height: 1.3;
+  }
+
+  .dot-list {
+    position: absolute;
+    left: 54px;
+    right: 54px;
+    top: 260px;
+    bottom: 120px;
+  }
+
+  .dot-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    margin-bottom: 28px;
+  }
+
+  .dot-circle {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 10px;
+  }
+
+  .dot-text {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    font-size: 24px;
+    color: #222222;
+    line-height: 1.5;
+  }
+
+  /* Thumbs */
+  .thumbs-wrap {
+    width: 100%;
+    max-width: 720px;
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+
+  .thumbs-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0 0 10px 0;
+  }
+
+  .thumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .thumb {
+    width: 100px;
+    height: 100px;
+    border-radius: 4px;
+    background: #EEE;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .thumb .thumb-num {
+    position: absolute;
+    top: 4px;
+    left: 6px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 10px;
+    color: rgba(0,0,0,0.5);
+    background: rgba(255,255,255,0.7);
+    padding: 1px 5px;
+    border-radius: 3px;
+  }
+
+  .thumb-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+  }
+
+  .section-divider {
+    border: 0;
+    border-top: 1px solid var(--border);
+    margin: 20px 0;
+  }
+
+  .save-note {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 10px;
+  }
+
+  @media (max-width: 960px) {
+    .app { grid-template-columns: 1fr; }
+    .controls { height: auto; }
+    .preview-wrap { height: auto; }
+    .slide-stage { width: 100%; max-width: 540px; height: 0; padding-bottom: 100%; }
+    .slide { transform: scale(0.5); }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- CONTROLS -->
+  <aside class="controls">
+    <h1 class="brand-mark">grrls in the loop</h1>
+    <p class="brand-sub">Carousel slide generator · 1080×1080</p>
+
+    <div class="presets" id="presets">
+      <p class="presets-title">Load a post</p>
+      <div id="presetList"></div>
+    </div>
+
+    <div class="field">
+      <label for="slideType">Slide type</label>
+      <select id="slideType">
+        <option value="cover">Cover</option>
+        <option value="body">Body</option>
+        <option value="prompt">Prompt Box</option>
+        <option value="quote">Pull Quote</option>
+        <option value="cta">CTA</option>
+        <option value="dotlist">Dot List</option>
+      </select>
+    </div>
+
+    <div class="field" id="accentField">
+      <label>Accent color</label>
+      <div class="color-swatches" id="accentSwatches">
+        <div class="swatch sw-yellow active" data-color="yellow" title="Signal Yellow"></div>
+        <div class="swatch sw-mint" data-color="mint" title="Mint"></div>
+        <div class="swatch sw-coral" data-color="coral" title="Coral"></div>
+      </div>
+    </div>
+
+    <!-- Dynamic inputs -->
+    <div id="inputs"></div>
+
+    <hr class="section-divider" />
+
+    <div class="row-2" id="slideNumbersRow">
+      <div class="field">
+        <label for="slideN">Slide #</label>
+        <input type="number" id="slideN" min="1" value="2" />
+      </div>
+      <div class="field">
+        <label for="slideTotal">Of</label>
+        <input type="number" id="slideTotal" min="1" value="6" />
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button id="saveSlideBtn">Save to deck</button>
+      <button id="downloadBtn" class="primary">Download PNG</button>
+    </div>
+
+    <p class="save-note">Tip: click "Save to deck" to build up a carousel, then download each slide at full 1080×1080.</p>
+  </aside>
+
+  <!-- PREVIEW -->
+  <section class="preview-wrap">
+    <div class="preview-bar">
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:13px;color:var(--muted);letter-spacing:0.06em;text-transform:uppercase;">Live preview</div>
+      <div class="nav">
+        <button id="prevBtn" title="Previous saved slide">‹</button>
+        <span class="slide-counter" id="counter">— / —</span>
+        <button id="nextBtn" title="Next saved slide">›</button>
+      </div>
+    </div>
+
+    <div class="slide-stage" id="stage">
+      <div class="slide" id="slide"></div>
+    </div>
+
+    <div class="thumbs-wrap">
+      <p class="thumbs-title">Deck (<span id="deckCount">0</span>)</p>
+      <div class="thumbs" id="thumbs">
+        <div class="thumb thumb-empty">No saved slides</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ---------- State ----------
+  const state = {
+    type: 'cover',
+    accent: 'yellow',
+    slideN: 2,
+    slideTotal: 6,
+    fields: {
+      cover:   { headline: 'The 5-minute loop', subtitle: 'A daily practice for staying grounded.' },
+      body:    { header: 'Why this matters', body: 'Small loops compound. One minute of attention today makes the next one easier. Start with the smallest possible version and keep showing up.' },
+      prompt:  { prompt: "What's one thing I'm avoiding today, and what would the smallest version of facing it look like?" },
+      quote:   { quote: 'You are allowed to want more than you need.', context: '— field notes, week 3' },
+      cta:     { body: 'Loop with us every week.\nOne small practice, one honest question.' },
+      dotlist: {
+        header: 'Three small loops to try this week',
+        items: [
+          { text: 'A 2-minute morning check-in with yourself.', color: 'yellow' },
+          { text: 'One walk without your phone.', color: 'mint' },
+          { text: 'A question you ask a friend that isn\'t "how are you".', color: 'coral' },
+          { text: '', color: 'yellow' },
+          { text: '', color: 'mint' }
+        ]
+      }
+    },
+    deck: [],         // [{ id, type, accent, slideN, slideTotal, fields, dataURL }]
+    viewingId: null
+  };
+
+  const COLORS = {
+    yellow: '#F5D800',
+    mint:   '#4ECFB3',
+    coral:  '#F55F5F',
+    grey:   '#999999'
+  };
+
+  // ---------- Pre-loaded posts (from brand spec) ----------
+  const POSTS = [
+    {
+      id: 'post-01',
+      title: 'Post 1 · Brand Intro',
+      accent: 'yellow',
+      slides: [
+        { type: 'cover',   fields: { headline: 'AI IS CHANGING EVERYTHING.', subtitle: 'Most women are watching from the sideline.' } },
+        { type: 'body',    fields: { header: '', body: 'We kept having the same conversation with women we respect.\n\n*"I know I should be using AI more. I just don\'t really know where to start."*\n\nOr they\'d been using it for months and were mostly having it proofread emails. We wanted to do something about that.' } },
+        { type: 'body',    fields: { header: '', body: 'The women not using AI well aren\'t less smart or less capable. They just haven\'t had someone sit down with them and actually show them what\'s possible.\n\nThat\'s the whole problem. And it\'s a fixable one.' } },
+        { type: 'dotlist', fields: {
+            header: 'So here\'s what we post:',
+            items: [
+              { text: 'Prompts we actually use at work', color: 'yellow' },
+              { text: 'AI use cases that aren\'t obvious', color: 'mint' },
+              { text: 'Recaps from our workshops and events', color: 'coral' },
+              { text: 'Honest takes when something doesn\'t work', color: 'grey' },
+              { text: '', color: 'yellow' }
+            ]
+          }
+        },
+        { type: 'body',    fields: { header: 'We\'re Hilary, Anjali, and Alexa.', body: 'We spent years building AI products at WHOOP — features used by over a million people. Now we teach women how to use the same tools on their own terms.\n\nFirst workshop was in Brooklyn. We\'re already planning the next one.' } },
+        { type: 'cta',     fields: { body: 'Follow along.\n\nWe post what we wish someone had shown us sooner.' } }
+      ]
+    },
+    {
+      id: 'post-02',
+      title: 'Post 2 · Prompt of the Week',
+      accent: 'mint',
+      slides: [
+        { type: 'cover',   fields: { headline: 'STOP ASKING AI WHAT TO DO.', subtitle: 'Ask it this instead.' } },
+        { type: 'body',    fields: { header: '', body: 'Most people open ChatGPT with a messy situation and ask for a solution.\n\nThe AI gives one. It sounds reasonable. You close the tab not quite sure if it actually helped.\n\nThe problem isn\'t the AI. You skipped a step.' } },
+        { type: 'body',    fields: { header: '', body: 'Before you ask what to do — tell the AI what good looks like.\n\nThis is called success criteria. Managers use it in product development. Turns out it works just as well for figuring out whether to quit your job or move cities.' } },
+        { type: 'prompt',  fields: { prompt: '"I\'m trying to [describe your situation]. Before suggesting anything — ask me 3 to 5 questions that will help us figure out what a good outcome actually looks like. Then use my answers to guide your recommendations."' } },
+        { type: 'body',    fields: { header: 'Real example:', body: 'We used this on: "I think I want to move cities, but what if I regret it?"\n\nThe AI asked: what does stability mean to you right now? If you looked back in a year and felt like you got it wrong, what would have happened?\n\nThose aren\'t questions we\'d thought to ask ourselves. That\'s the whole move.' } },
+        { type: 'cta',     fields: { body: 'Try it on one real decision this week.\n\nScreenshot the questions it asks you.\n\nThose are usually more useful than the answers.\n\nTag us. We want to see.' } }
+      ]
+    },
+    {
+      id: 'post-03',
+      title: 'Post 3 · Brooklyn Recap',
+      accent: 'coral',
+      slides: [
+        { type: 'cover',   fields: { headline: 'WE WERE IN BROOKLYN.', subtitle: 'Here\'s what happened.' } },
+        { type: 'body',    fields: { header: '', body: 'August 6th. About 30 women in a room on a Wednesday, spending a full day on AI.\n\nWe covered thinking and problem solving in the morning, productivity tools after lunch, then vibe coding — building a real app with no prior coding experience — in the afternoon.\n\nDrinks at Blue Ribbon to close it out. Someone shipped their app before we ordered.' } },
+        { type: 'body',    fields: { header: 'The thing that clicked for almost everyone:', body: 'The AI isn\'t the bottleneck. The prompt is.\n\nWhen you give the AI your actual context — what you\'re trying to accomplish, what good looks like, what constraints you\'re working in — the output goes from something you could\'ve googled to something you couldn\'t have written yourself.' } },
+        { type: 'quote',   fields: { quote: '"I am the first and last 10% of anything I do with AI."', context: 'The AI handles the middle. The judgment at the start and the judgment at the end — that\'s still yours. Knowing that actually makes the whole thing feel less scary.' } },
+        { type: 'body',    fields: { header: '', body: 'Someone said at the start of the day that she didn\'t think of herself as a tech person.\n\nBy 3pm she had a working app.\n\nThe barrier isn\'t technical skill. It\'s just never having been in a room where someone showed you it was possible.' } },
+        { type: 'cta',     fields: { body: 'Next event coming soon.\n\nLink in bio to get on the list.' } }
+      ]
+    }
+  ];
+
+  // Simple *italic* markdown for body copy
+  function renderInline(s) {
+    return escHTML(s).replace(/\*([^*]+)\*/g, '<em style="font-style:italic">$1</em>');
+  }
+
+  // ---------- DOM refs ----------
+  const $ = (sel) => document.querySelector(sel);
+  const slideEl     = $('#slide');
+  const stageEl     = $('#stage');
+  const inputsEl    = $('#inputs');
+  const slideTypeEl = $('#slideType');
+  const accentField = $('#accentField');
+  const slideNumbersRow = $('#slideNumbersRow');
+  const slideNEl = $('#slideN');
+  const slideTotalEl = $('#slideTotal');
+  const deckCountEl = $('#deckCount');
+  const thumbsEl = $('#thumbs');
+  const counterEl = $('#counter');
+  const downloadBtn = $('#downloadBtn');
+  const saveBtn = $('#saveSlideBtn');
+  const prevBtn = $('#prevBtn');
+  const nextBtn = $('#nextBtn');
+
+  // ---------- Input schemas ----------
+  const inputSchemas = {
+    cover: () => `
+      <div class="field">
+        <label for="f-headline">Headline</label>
+        <input type="text" id="f-headline" data-k="headline" value="${escAttr(state.fields.cover.headline)}" />
+      </div>
+      <div class="field">
+        <label for="f-subtitle">Subtitle</label>
+        <input type="text" id="f-subtitle" data-k="subtitle" value="${escAttr(state.fields.cover.subtitle)}" />
+      </div>
+    `,
+    body: () => `
+      <div class="field">
+        <label for="f-header">Header (optional)</label>
+        <input type="text" id="f-header" data-k="header" value="${escAttr(state.fields.body.header)}" />
+      </div>
+      <div class="field">
+        <label for="f-body">Body copy</label>
+        <textarea id="f-body" data-k="body" rows="6">${escHTML(state.fields.body.body)}</textarea>
+      </div>
+    `,
+    prompt: () => `
+      <div class="field">
+        <label for="f-prompt">Prompt text</label>
+        <textarea id="f-prompt" data-k="prompt" rows="6">${escHTML(state.fields.prompt.prompt)}</textarea>
+      </div>
+    `,
+    quote: () => `
+      <div class="field">
+        <label for="f-quote">Quote</label>
+        <textarea id="f-quote" data-k="quote" rows="4">${escHTML(state.fields.quote.quote)}</textarea>
+      </div>
+      <div class="field">
+        <label for="f-context">Context</label>
+        <textarea id="f-context" data-k="context" rows="2">${escHTML(state.fields.quote.context)}</textarea>
+      </div>
+    `,
+    cta: () => `
+      <div class="field">
+        <label for="f-body">Body copy</label>
+        <textarea id="f-body" data-k="body" rows="5">${escHTML(state.fields.cta.body)}</textarea>
+      </div>
+    `,
+    dotlist: () => {
+      const items = state.fields.dotlist.items;
+      const rows = items.map((it, i) => `
+        <div class="dot-item">
+          <div class="color-swatches" data-dot-color="${i}">
+            ${['yellow','mint','coral','grey'].map(c => `
+              <div class="swatch sw-${c} ${it.color === c ? 'active' : ''}" data-dot-i="${i}" data-dot-c="${c}"></div>
+            `).join('')}
+          </div>
+          <input type="text" data-dot-text="${i}" placeholder="Item ${i+1}" value="${escAttr(it.text)}" />
+        </div>
+      `).join('');
+      return `
+        <div class="field">
+          <label for="f-header">Header</label>
+          <input type="text" id="f-header" data-k="header" value="${escAttr(state.fields.dotlist.header)}" />
+        </div>
+        <div class="field">
+          <label>List items</label>
+          ${rows}
+        </div>
+      `;
+    }
+  };
+
+  // ---------- Rendering ----------
+  function renderSlide() {
+    const t = state.type;
+    slideEl.className = 'slide ' + t;
+    slideEl.innerHTML = '';
+
+    if (t === 'cover') {
+      const accent = COLORS[state.accent];
+      const onYellow = state.accent === 'yellow';
+      const fg = onYellow ? '#000000' : '#FFFFFF';
+      const logoColor = onYellow ? 'rgba(0,0,0,0.4)' : 'rgba(255,255,255,0.5)';
+      slideEl.style.background = accent;
+      slideEl.innerHTML = `
+        <div class="s-logo" style="color:${logoColor}">grrls in the loop</div>
+        <div class="cover-headline" style="color:${fg}">${escHTML(state.fields.cover.headline || '')}</div>
+        <div class="cover-subtitle" style="color:${fg};opacity:0.7">${escHTML(state.fields.cover.subtitle || '')}</div>
+      `;
+      return;
+    }
+
+    // Interior — shared header
+    slideEl.style.background = '#FFFFFF';
+    const shared = `
+      <div class="s-toprule"></div>
+      <div class="s-logo" style="color:#999999">grrls in the loop</div>
+      <div class="s-slidenum">${escHTML(state.slideN)} / ${escHTML(state.slideTotal)}</div>
+    `;
+
+    if (t === 'body') {
+      const f = state.fields.body;
+      slideEl.innerHTML = shared + `
+        <div class="body-container">
+          ${f.header ? `<div class="body-header">${escHTML(f.header)}</div>` : ''}
+          <div class="body-copy">${renderInline(f.body || '')}</div>
+        </div>
+      `;
+    } else if (t === 'prompt') {
+      const f = state.fields.prompt;
+      slideEl.innerHTML = shared + `
+        <div class="prompt-label">Copy this:</div>
+        <div class="prompt-box">${escHTML(f.prompt || '')}</div>
+      `;
+    } else if (t === 'quote') {
+      const f = state.fields.quote;
+      slideEl.innerHTML = shared + `
+        <div class="quote-wrap">
+          <div class="quote-text">${renderInline(f.quote || '')}</div>
+          ${f.context ? `<div class="quote-context">${renderInline(f.context)}</div>` : ''}
+        </div>
+      `;
+    } else if (t === 'cta') {
+      const f = state.fields.cta;
+      slideEl.innerHTML = shared + `
+        <div class="cta-body">${renderInline(f.body || '')}</div>
+        <div class="cta-handle">@grrlsintheloop</div>
+      `;
+    } else if (t === 'dotlist') {
+      const f = state.fields.dotlist;
+      const rows = f.items
+        .filter(it => it.text && it.text.trim())
+        .map(it => `
+          <div class="dot-row">
+            <div class="dot-circle" style="background:${COLORS[it.color]}"></div>
+            <div class="dot-text">${escHTML(it.text)}</div>
+          </div>
+        `).join('');
+      slideEl.innerHTML = shared + `
+        ${f.header ? `<div class="dot-header">${escHTML(f.header)}</div>` : ''}
+        <div class="dot-list">${rows}</div>
+      `;
+    }
+  }
+
+  function renderInputs() {
+    inputsEl.innerHTML = inputSchemas[state.type]();
+
+    // Bind text/textarea inputs
+    inputsEl.querySelectorAll('[data-k]').forEach(el => {
+      el.addEventListener('input', (e) => {
+        state.fields[state.type][el.dataset.k] = e.target.value;
+        state.viewingId = null;
+        renderSlide();
+        updateCounter();
+      });
+    });
+
+    // Bind dot-list text inputs
+    inputsEl.querySelectorAll('[data-dot-text]').forEach(el => {
+      el.addEventListener('input', (e) => {
+        const i = parseInt(el.dataset.dotText, 10);
+        state.fields.dotlist.items[i].text = e.target.value;
+        state.viewingId = null;
+        renderSlide();
+        updateCounter();
+      });
+    });
+
+    // Bind dot-list color swatches
+    inputsEl.querySelectorAll('[data-dot-i]').forEach(el => {
+      el.addEventListener('click', () => {
+        const i = parseInt(el.dataset.dotI, 10);
+        const c = el.dataset.dotC;
+        state.fields.dotlist.items[i].color = c;
+        state.viewingId = null;
+        renderInputs();
+        renderSlide();
+        updateCounter();
+      });
+    });
+  }
+
+  // ---------- Helpers ----------
+  function escHTML(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+  function escAttr(s) {
+    return escHTML(s).replace(/"/g, '&quot;');
+  }
+
+  function showHideAccent() {
+    // Accent only matters for cover. Hide otherwise.
+    accentField.classList.toggle('hidden', state.type !== 'cover');
+  }
+
+  function showHideSlideNum() {
+    slideNumbersRow.classList.toggle('hidden', state.type === 'cover');
+  }
+
+  // ---------- Events ----------
+  slideTypeEl.addEventListener('change', () => {
+    state.type = slideTypeEl.value;
+    state.viewingId = null;
+    showHideAccent();
+    showHideSlideNum();
+    renderInputs();
+    renderSlide();
+    updateCounter();
+  });
+
+  document.querySelectorAll('#accentSwatches .swatch').forEach(sw => {
+    sw.addEventListener('click', () => {
+      document.querySelectorAll('#accentSwatches .swatch').forEach(s => s.classList.remove('active'));
+      sw.classList.add('active');
+      state.accent = sw.dataset.color;
+      state.viewingId = null;
+      renderSlide();
+      updateCounter();
+    });
+  });
+
+  slideNEl.addEventListener('input', () => {
+    state.slideN = parseInt(slideNEl.value, 10) || 1;
+    state.viewingId = null;
+    renderSlide();
+    updateCounter();
+  });
+  slideTotalEl.addEventListener('input', () => {
+    state.slideTotal = parseInt(slideTotalEl.value, 10) || 1;
+    state.viewingId = null;
+    renderSlide();
+    updateCounter();
+  });
+
+  // ---------- Download ----------
+  async function captureSlide() {
+    // html2canvas on the element at its intrinsic 1080x1080 size.
+    // We temporarily remove the CSS scale so html2canvas sees true dims.
+    const prevTransform = slideEl.style.transform;
+    slideEl.style.transform = 'none';
+    stageEl.style.overflow = 'visible';
+
+    const canvas = await html2canvas(slideEl, {
+      width: 1080,
+      height: 1080,
+      windowWidth: 1080,
+      windowHeight: 1080,
+      scale: 1,
+      backgroundColor: null,
+      useCORS: true
+    });
+
+    slideEl.style.transform = prevTransform;
+    stageEl.style.overflow = 'hidden';
+    return canvas;
+  }
+
+  async function downloadCurrent() {
+    downloadBtn.disabled = true;
+    downloadBtn.textContent = 'Rendering…';
+    try {
+      const canvas = await captureSlide();
+      const dataURL = canvas.toDataURL('image/png');
+      const ts = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+      const a = document.createElement('a');
+      a.href = dataURL;
+      a.download = `gitl-slide-${state.type}-${ts}.png`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    } catch (err) {
+      console.error(err);
+      alert('Render failed. Check the console.');
+    } finally {
+      downloadBtn.disabled = false;
+      downloadBtn.textContent = 'Download PNG';
+    }
+  }
+
+  downloadBtn.addEventListener('click', downloadCurrent);
+
+  // ---------- Deck (save / prev / next / thumbs) ----------
+  async function saveCurrentToDeck() {
+    saveBtn.disabled = true;
+    saveBtn.textContent = 'Saving…';
+    try {
+      const canvas = await captureSlide();
+      const thumb = document.createElement('canvas');
+      thumb.width = 240; thumb.height = 240;
+      thumb.getContext('2d').drawImage(canvas, 0, 0, 240, 240);
+      const thumbURL = thumb.toDataURL('image/png');
+      const fullURL = canvas.toDataURL('image/png');
+
+      const entry = {
+        id: 'slide-' + Date.now(),
+        type: state.type,
+        accent: state.accent,
+        slideN: state.slideN,
+        slideTotal: state.slideTotal,
+        // snapshot fields
+        fields: JSON.parse(JSON.stringify(state.fields[state.type])),
+        dataURL: fullURL,
+        thumbURL: thumbURL
+      };
+      state.deck.push(entry);
+      state.viewingId = entry.id;
+      renderThumbs();
+      updateCounter();
+    } catch (err) {
+      console.error(err);
+      alert('Save failed. Check the console.');
+    } finally {
+      saveBtn.disabled = false;
+      saveBtn.textContent = 'Save to deck';
+    }
+  }
+  saveBtn.addEventListener('click', saveCurrentToDeck);
+
+  function renderThumbs() {
+    deckCountEl.textContent = state.deck.length;
+    if (state.deck.length === 0) {
+      thumbsEl.innerHTML = '<div class="thumb thumb-empty">No saved slides</div>';
+      return;
+    }
+    thumbsEl.innerHTML = state.deck.map((s, i) => `
+      <div class="thumb" data-id="${s.id}" title="Click to preview · Double-click to download">
+        <span class="thumb-num">${i + 1}</span>
+        <img src="${s.thumbURL}" alt="Slide ${i + 1}" />
+      </div>
+    `).join('');
+
+    thumbsEl.querySelectorAll('.thumb[data-id]').forEach(el => {
+      el.addEventListener('click', () => {
+        const id = el.dataset.id;
+        const entry = state.deck.find(s => s.id === id);
+        if (entry) loadFromDeck(entry);
+      });
+      el.addEventListener('dblclick', () => {
+        const id = el.dataset.id;
+        const entry = state.deck.find(s => s.id === id);
+        if (entry) downloadFromDeck(entry);
+      });
+    });
+  }
+
+  function loadFromDeck(entry) {
+    state.type = entry.type;
+    state.accent = entry.accent;
+    state.slideN = entry.slideN;
+    state.slideTotal = entry.slideTotal;
+    state.fields[entry.type] = JSON.parse(JSON.stringify(entry.fields));
+    state.viewingId = entry.id;
+
+    slideTypeEl.value = state.type;
+    slideNEl.value = state.slideN;
+    slideTotalEl.value = state.slideTotal;
+    document.querySelectorAll('#accentSwatches .swatch').forEach(s => {
+      s.classList.toggle('active', s.dataset.color === state.accent);
+    });
+
+    showHideAccent();
+    showHideSlideNum();
+    renderInputs();
+    renderSlide();
+    updateCounter();
+  }
+
+  function downloadFromDeck(entry) {
+    const ts = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+    const a = document.createElement('a');
+    a.href = entry.dataURL;
+    a.download = `gitl-slide-${entry.type}-${ts}.png`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
+
+  function currentDeckIndex() {
+    if (!state.viewingId) return -1;
+    return state.deck.findIndex(s => s.id === state.viewingId);
+  }
+
+  prevBtn.addEventListener('click', () => {
+    if (state.deck.length === 0) return;
+    let idx = currentDeckIndex();
+    idx = (idx <= 0) ? state.deck.length - 1 : idx - 1;
+    loadFromDeck(state.deck[idx]);
+  });
+  nextBtn.addEventListener('click', () => {
+    if (state.deck.length === 0) return;
+    let idx = currentDeckIndex();
+    idx = (idx < 0 || idx >= state.deck.length - 1) ? 0 : idx + 1;
+    loadFromDeck(state.deck[idx]);
+  });
+
+  function updateCounter() {
+    if (state.deck.length === 0) {
+      counterEl.textContent = '— / —';
+      return;
+    }
+    const idx = currentDeckIndex();
+    if (idx === -1) {
+      counterEl.textContent = `draft / ${state.deck.length}`;
+    } else {
+      counterEl.textContent = `${idx + 1} / ${state.deck.length}`;
+    }
+  }
+
+  // ---------- Preset picker ----------
+  function renderPresets() {
+    const host = document.getElementById('presetList');
+    host.innerHTML = POSTS.map(post => `
+      <div class="preset-post" data-post="${post.id}">
+        <div class="preset-post-header">
+          <div class="preset-post-label">
+            <span class="dot-pill" style="background:${COLORS[post.accent]}"></span>${escHTML(post.title)}
+          </div>
+          <button class="preset-dl-all" data-dl-post="${post.id}" title="Render and download all 6 slides as PNGs">Download all 6</button>
+        </div>
+        <div class="preset-slides">
+          ${post.slides.map((_, i) => `
+            <button class="preset-slide-btn" data-post="${post.id}" data-slide="${i}">${i + 1}</button>
+          `).join('')}
+        </div>
+      </div>
+    `).join('');
+
+    host.querySelectorAll('.preset-slide-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        loadPreset(btn.dataset.post, parseInt(btn.dataset.slide, 10));
+      });
+    });
+    host.querySelectorAll('[data-dl-post]').forEach(btn => {
+      btn.addEventListener('click', () => downloadAllInPost(btn.dataset.dlPost, btn));
+    });
+  }
+
+  function highlightActivePreset(postId, slideIdx) {
+    document.querySelectorAll('.preset-slide-btn').forEach(b => b.classList.remove('active'));
+    if (postId != null && slideIdx != null) {
+      const sel = document.querySelector(`.preset-slide-btn[data-post="${postId}"][data-slide="${slideIdx}"]`);
+      if (sel) sel.classList.add('active');
+    }
+  }
+
+  function loadPreset(postId, slideIdx) {
+    const post = POSTS.find(p => p.id === postId);
+    if (!post) return;
+    const slide = post.slides[slideIdx];
+    if (!slide) return;
+
+    state.type = slide.type;
+    state.accent = post.accent;
+    state.slideN = slideIdx + 1;
+    state.slideTotal = post.slides.length;
+    state.fields[slide.type] = JSON.parse(JSON.stringify(slide.fields));
+    state.viewingId = null;
+
+    slideTypeEl.value = state.type;
+    slideNEl.value = state.slideN;
+    slideTotalEl.value = state.slideTotal;
+    document.querySelectorAll('#accentSwatches .swatch').forEach(s => {
+      s.classList.toggle('active', s.dataset.color === state.accent);
+    });
+
+    showHideAccent();
+    showHideSlideNum();
+    renderInputs();
+    renderSlide();
+    updateCounter();
+    highlightActivePreset(postId, slideIdx);
+  }
+
+  async function downloadAllInPost(postId, btn) {
+    const post = POSTS.find(p => p.id === postId);
+    if (!post) return;
+    const origLabel = btn.textContent;
+    btn.disabled = true;
+    try {
+      for (let i = 0; i < post.slides.length; i++) {
+        btn.textContent = `Rendering ${i + 1}/${post.slides.length}…`;
+        loadPreset(postId, i);
+        // Let layout + fonts settle
+        await new Promise(r => setTimeout(r, 120));
+        const canvas = await captureSlide();
+        const dataURL = canvas.toDataURL('image/png');
+        const a = document.createElement('a');
+        a.href = dataURL;
+        a.download = `${postId}-slide-${String(i + 1).padStart(2, '0')}-${post.slides[i].type}.png`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        // Give the browser a beat before the next download
+        await new Promise(r => setTimeout(r, 250));
+      }
+    } catch (err) {
+      console.error(err);
+      alert('Batch download failed. Check the console.');
+    } finally {
+      btn.textContent = origLabel;
+      btn.disabled = false;
+    }
+  }
+
+  // ---------- Boot ----------
+  function init() {
+    showHideAccent();
+    showHideSlideNum();
+    renderPresets();
+    renderInputs();
+    renderSlide();
+    updateCounter();
+  }
+  // Wait a tick for fonts to register
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>
